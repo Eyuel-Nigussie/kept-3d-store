@@ -1,0 +1,66 @@
+/* Arriving on a product page.
+   With a flight: the stage's card fades in calmly while the product flies onto it, the words ease in as it
+   lands, and the 3D model takes over from the picture once it has been drawn at exactly the same pose.
+   Without one: the stage and the words ease up, and the model fades in (and glides a little closer) once loaded. */
+
+:root { --pdp-ease: cubic-bezier(0.2, 0.7, 0.2, 1); }
+
+/* The flying picture (created by flight.ts on the click). Only transform and opacity move, on the compositor.
+   (body > img: outranks the older .flyer rule in styles.css.) */
+body > img.flyer {
+  position: fixed;
+  z-index: 65;
+  margin: 0;
+  pointer-events: none;
+  object-fit: contain;
+  transform-origin: 50% 50%;
+  will-change: transform, opacity;
+  backface-visibility: hidden;
+  filter: drop-shadow(0 18px 22px rgba(42, 29, 21, 0.16));
+}
+
+/* The stage */
+.pdp.pdp-in .pdp__stage { animation: pdpStageIn 0.95s var(--pdp-ease) both; }
+.pdp.pdp-in--flown .pdp__stage { animation: pdpFade 0.6s cubic-bezier(0.3, 0.5, 0.3, 1) both; }
+@keyframes pdpStageIn { from { opacity: 0; transform: translateY(20px) scale(0.985); } }
+@keyframes pdpFade { from { opacity: 0; } }
+
+/* The 3D view stays hidden until it is ready, then fades in (quickly under a landed picture). */
+.pdp .pdp__stage canvas { opacity: 1; transition: opacity 0.8s ease; }
+.pdp.pdp-in--flown .pdp__stage canvas { transition: opacity 0.26s ease-out; }
+.pdp .pdp__stage.is-waiting canvas { opacity: 0; transition: none; }
+.pdp .pdp__stage.is-waiting .pin { opacity: 0; }
+.pdp .pdp__hint { transition: opacity 0.6s ease 0.5s, transform 0.6s var(--pdp-ease) 0.5s; }
+.pdp .pdp__stage.is-waiting .pdp__hint { opacity: 0; transform: translateY(8px); transition: none; }
+
+/* The words, one after another */
+.pdp.pdp-in .pdp__panel > * {
+  animation: pdpRise 0.8s var(--pdp-ease) both;
+  animation-delay: calc(0.12s + var(--pi, 0) * 0.055s);
+}
+.pdp.pdp-in--flown .pdp__panel > * { animation-delay: calc(0.42s + var(--pi, 0) * 0.055s); }
+@keyframes pdpRise { from { opacity: 0; transform: translate3d(0, 18px, 0); } }
+.pdp__panel > :nth-child(1) { --pi: 0; }
+.pdp__panel > :nth-child(2) { --pi: 1; }
+.pdp__panel > :nth-child(3) { --pi: 2; }
+.pdp__panel > :nth-child(4) { --pi: 3; }
+.pdp__panel > :nth-child(5) { --pi: 4; }
+.pdp__panel > :nth-child(6) { --pi: 5; }
+.pdp__panel > :nth-child(7) { --pi: 6; }
+.pdp__panel > :nth-child(8) { --pi: 7; }
+.pdp__panel > :nth-child(n + 9) { --pi: 8; }
+
+/* The phone buy bar slides up once the page has settled. */
+.pdp.pdp-in ~ .buybar { animation: pdpRise 0.7s var(--pdp-ease) 0.5s both; }
+.pdp.pdp-in--flown ~ .buybar { animation-delay: 0.85s; }
+
+/* On phones the words sit below the stage: start them a touch later so they follow the product down. */
+@media (max-width: 860px) {
+  .pdp.pdp-in .pdp__panel > * { animation-delay: calc(0.25s + var(--pi, 0) * 0.05s); }
+  .pdp.pdp-in--flown .pdp__panel > * { animation-delay: calc(0.55s + var(--pi, 0) * 0.05s); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pdp.pdp-in .pdp__stage, .pdp.pdp-in .pdp__panel > *, .pdp.pdp-in ~ .buybar { animation: none; }
+  .pdp .pdp__stage canvas, .pdp .pdp__hint { transition: none; }
+}
