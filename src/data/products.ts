@@ -109,9 +109,9 @@ export const PRODUCTS: Product[] = [
     tagline: "Thin metal. Deep lenses.",
     description: "A fine wire frame with polarised teardrop lenses that shift colour as they catch the light.",
     hotspots: [
-      { id: "lens", title: "Polarised lenses", text: "Cut glare off water and roads; the coating shifts colour at an angle.", pos: [0.22, 0.18, 0.5] },
-      { id: "bridge", title: "Double bridge", text: "Two fine bars keep the frame light and rigid.", pos: [0.0, 0.3, 0.49] },
-      { id: "temple", title: "Spring hinges", text: "Temples flex outward for a fit that does not pinch.", pos: [0.44, 0.22, 0.38] },
+      { id: "lens", title: "Polarised lenses", text: "Cut glare off water and roads; the coating shifts colour at an angle.", pos: [-0.24, 0.17, 0.5] },
+      { id: "bridge", title: "Double bridge", text: "Two fine bars keep the frame light and rigid.", pos: [0.0, 0.31, 0.49] },
+      { id: "temple", title: "Spring hinges", text: "Temples flex outward for a fit that does not pinch.", pos: [0.47, 0.25, 0.3] },
     ],
     specs: [
       ["Frame", "Stainless steel wire"],
@@ -160,8 +160,8 @@ export const PRODUCTS: Product[] = [
     tagline: "Restored, working, one of one.",
     description: "A restored folding plate camera on its original wooden tripod. Brass fittings, leather bellows, sold as a single piece.",
     hotspots: [
-      { id: "bellows", title: "Leather bellows", text: "Re-lined by hand, light-tight again after a century.", pos: [0.04, 0.88, 0.17] },
-      { id: "head", title: "Brass tripod head", text: "Tilts and turns with the original brass fittings.", pos: [0.0, 0.76, 0.06] },
+      { id: "bellows", title: "Leather bellows", text: "Re-lined by hand, light-tight again after a century.", pos: [0.02, 0.96, 0.2] },
+      { id: "head", title: "Brass tripod head", text: "Tilts and turns with the original brass fittings.", pos: [-0.06, 0.64, 0.05] },
       { id: "legs", title: "Oak legs", text: "Three oak legs with sliding brass clamps.", pos: [0.1, 0.35, 0.12] },
     ],
     specs: [

@@ -9,7 +9,7 @@ import ProductModel from "../three/ProductModel";
 import Studio from "../three/Studio";
 import { PRODUCTS, money, productById, type Product as P } from "../data/products";
 import { thumbUrl } from "../components/ProductCard";
-import { useBag } from "../bag";
+import { flyToBag, useBag } from "../bag";
 import { bezierEase, cubic, finish, land, launch, type Flight } from "../flight";
 import { VIEW, easeInOutCubic } from "../three/view";
 import "../pdp-motion.css";
@@ -64,6 +64,14 @@ function Scene({ product, variant, active, onPick, drag, hold, onShown }: { prod
   const first = useRef(true);
   const intro = useRef(-1); // seconds into the entrance swing (arriving without a flight), -1 when not swinging
   const cam = camera as THREE.PerspectiveCamera;
+  // A new colour gets a little flourish: one smooth turn and a soft hop as it changes.
+  const lastVariant = useRef(variant);
+  const twirl = useRef(-1); // 0..1 through the turn, -1 when still
+  useEffect(() => {
+    if (variant === lastVariant.current) return;
+    lastVariant.current = variant;
+    if (!window.matchMedia("(prefers-reduced-motion: reduce)").matches) twirl.current = 0;
+  }, [variant]);
 
   useFrame((_, dt) => {
     dt = Math.min(dt, 0.05); // a long first frame (shaders compiling) shouldn't make anything jump
@@ -106,7 +114,20 @@ function Scene({ product, variant, active, onPick, drag, hold, onShown }: { prod
     const targetYaw = product.pose + d.yaw + idle - 0.9 * away;
     const k = held || first.current ? 1 : 1 - Math.exp(-dt * 4);
     yaw.current += wrap(targetYaw - yaw.current) * (held ? 1 : 1 - Math.exp(-dt * 4));
-    if (model.current) model.current.rotation.y = yaw.current;
+    let extra = 0;
+    let hop = 0;
+    if (twirl.current >= 0) {
+      twirl.current = Math.min(1, twirl.current + dt / 1.1);
+      const u = twirl.current;
+      const e = u < 0.5 ? 4 * u * u * u : 1 - Math.pow(-2 * u + 2, 3) / 2;
+      extra = Math.PI * 2 * e;
+      hop = Math.sin(Math.PI * Math.min(1, u * 1.15)) * 0.07 * S;
+      if (u >= 1) twirl.current = -1;
+    }
+    if (model.current) {
+      model.current.rotation.y = yaw.current + extra;
+      model.current.position.y = hop;
+    }
 
     let target = new THREE.Vector3(0, midY, 0);
     let dist = DIST;
@@ -242,6 +263,20 @@ export default function Product() {
   const { add, items } = useBag();
   const [added, setAdded] = useState(false);
   const [toast, setToast] = useState(0);
+  const flying = useRef(false);
+  // Into the bag: the product flies from its stage up to the bag, which counts it as it lands.
+  const addToBag = () => {
+    if (!product || flying.current) return;
+    flying.current = true;
+    const from = stage.current?.getBoundingClientRect();
+    const r = from && from.bottom > 0 && from.top < window.innerHeight ? from : new DOMRect(window.innerWidth / 2 - 90, window.innerHeight - 220, 180, 180);
+    flyToBag(thumbUrl(product, variant, "real"), r).then(() => {
+      add({ id: product.id, variant });
+      setAdded(true);
+      setToast(Date.now());
+      flying.current = false;
+    });
+  };
   useEffect(() => {
     if (!toast) return;
     const id = window.setTimeout(() => setToast(0), 2600);
@@ -419,11 +454,7 @@ export default function Product() {
               <button
                 type="button"
                 className="btn btn--clay"
-                onClick={() => {
-                  add({ id: product.id, variant });
-                  setAdded(true);
-                  setToast(Date.now());
-                }}
+                onClick={addToBag}
               >
                 {added ? `Added · ${items.length} in bag` : `Add to bag · ${money(product.price)}`}
               </button>
@@ -505,11 +536,7 @@ export default function Product() {
         <button
           type="button"
           className="btn btn--clay btn--sm"
-          onClick={() => {
-            add({ id: product.id, variant });
-            setAdded(true);
-            setToast(Date.now());
-          }}
+          onClick={addToBag}
         >
           Add to bag
         </button>
@@ -517,7 +544,7 @@ export default function Product() {
       <div className={`toast ${toast ? "is-on" : ""}`} role="status" aria-live="polite" style={card}>
         {toast ? (
           <>
-            <img src={thumbUrl(product, undefined, "real")} alt="" />
+            <img src={thumbUrl(product, variant, "real")} alt="" />
             <span>
               <b>Added to your bag</b>
               {product.name}

@@ -5,6 +5,7 @@ import ProductModel from "./ProductModel";
 import Studio from "./Studio";
 import { VIEW } from "./view";
 import { PRODUCTS } from "../data/products";
+import { markReady } from "../ready";
 
 /**
  * Does the slow first-time work before anyone clicks: loads every product model and compiles the shaders the card
@@ -79,20 +80,11 @@ function PageCompile({ onDone }: { onDone: () => void }) {
 
 const hidden: React.CSSProperties = { position: "fixed", left: -40, top: 0, width: 8, height: 8, opacity: 0, pointerEvents: "none" };
 
-/** Mount once the page is idle; it removes itself when both warm-ups are done. */
+/** Runs at page load behind the opening screen; it removes itself when both warm-ups are done. */
 export default function Warmup() {
   const [stage, setStage] = useState<0 | 1 | 2 | 3>(0);
-  useEffect(() => {
-    const start = () => setStage(1);
-    const w = window as Window & { requestIdleCallback?: (cb: () => void, o?: { timeout: number }) => number; cancelIdleCallback?: (n: number) => void };
-    if (w.requestIdleCallback && w.cancelIdleCallback) {
-      const id = w.requestIdleCallback(start, { timeout: 2500 });
-      const cancel = w.cancelIdleCallback;
-      return () => cancel(id);
-    }
-    const t = window.setTimeout(start, 1200);
-    return () => clearTimeout(t);
-  }, []);
+  // Starts straight away: the opening screen covers the wait.
+  useEffect(() => setStage(1), []);
   if (stage === 0 || stage === 3) return null;
   return (
     <div style={hidden} aria-hidden="true">
@@ -100,7 +92,13 @@ export default function Warmup() {
         // Set up like the card pop-out's canvas.
         <Canvas gl={{ alpha: true, antialias: true }} camera={{ fov: VIEW.fov, position: VIEW.camera }} dpr={1}>
           <Studio shadows={false} />
-          <Compile total={PRODUCTS.length} onDone={() => setStage(2)} />
+          <Compile
+            total={PRODUCTS.length}
+            onDone={() => {
+              markReady(); // the pop-out is prepared: the site can open
+              setStage(2);
+            }}
+          />
         </Canvas>
       )}
       {stage === 2 && (

@@ -1,5 +1,5 @@
 {
-  "rewrites": [{ "source": "/((?!models/|thumbs/|assets/|favicon).*)", "destination": "/index.html" }],
+  "rewrites": [{ "source": "/((?!models/|thumbs/|assets/|favicon|og\\.jpg).*)", "destination": "/index.html" }],
   "headers": [
     { "source": "/models/(.*)", "headers": [{ "key": "Cache-Control", "value": "public, max-age=604800, stale-while-revalidate=2592000" }] },
     { "source": "/thumbs/(.*)", "headers": [{ "key": "Cache-Control", "value": "public, max-age=604800, stale-while-revalidate=2592000" }] }

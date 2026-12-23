@@ -1,4 +1,4 @@
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { money, PRODUCTS, type Product } from "../data/products";
 import { launch } from "../flight";
@@ -39,6 +39,19 @@ export default function ProductCard({
   style?: React.CSSProperties;
 }) {
   const card = useRef<HTMLElement>(null);
+  // Changing colour on a flat card: the old picture fades out over the new one instead of snapping.
+  const src = thumbUrl(product, variant, "real");
+  const [prev, setPrev] = useState<{ src: string; key: number } | null>(null);
+  const last = useRef(src);
+  useEffect(() => {
+    if (last.current === src) return;
+    const old = last.current;
+    last.current = src;
+    if (popped || raised) return; // out of the card: the 3D product changes colour itself
+    setPrev({ src: old, key: Date.now() });
+    const t = window.setTimeout(() => setPrev(null), 520);
+    return () => clearTimeout(t);
+  }, [src]); // eslint-disable-line react-hooks/exhaustive-deps
   const number = PRODUCTS.indexOf(product) + 1;
   const toggle = () =>
     popped ? onPutBack() : card.current && onPop(card.current);
@@ -167,11 +180,8 @@ export default function ProductCard({
       >
         <span className="pcard__stage" aria-hidden="true" />
         <span className="pcard__shadow" aria-hidden="true" />
-        <img
-          src={thumbUrl(product, variant, "real")}
-          alt=""
-          draggable={false}
-        />
+        <img src={src} alt="" draggable={false} />
+        {prev && <img key={prev.key} className="pcard__prev" src={prev.src} alt="" aria-hidden="true" draggable={false} />}
         <span className="pcard__tag" aria-hidden="true">
           {popped ? "Drag to turn" : "Tap to pop out"}
         </span>

@@ -1,3 +1,4 @@
+import { isReady, useReady } from "../ready";
 import { useEffect, useRef, useState } from "react";
 import { useLocation } from "react-router-dom";
 import { useGLTF } from "@react-three/drei";
@@ -117,31 +118,55 @@ export default function Catalogue() {
     return () => window.removeEventListener("keydown", onKey);
   }, []);
 
-  // The hero card shows what the shop does by itself: shortly after the page opens, its product jumps out.
+  // The hero card shows what the shop does by itself: shortly after the opening screen lifts, its product jumps out.
+  // On a phone the card starts below the fold, so it jumps out the first time it scrolls into view instead.
+  const ready = useReady();
   useEffect(() => {
+    if (!ready) return;
+    let io: IntersectionObserver | null = null;
+    const popHero = () => {
+      const el = heroEl();
+      if (touched.current || !el) return;
+      setPop(
+        (o) =>
+          o ?? {
+            product: PRODUCTS[heroNow.current],
+            card: el,
+            slot: "hero",
+            variant: variants[PRODUCTS[heroNow.current].id],
+            closing: false,
+          },
+      );
+    };
     const id = window.setTimeout(() => {
       const el = heroEl();
-      if (
-        !touched.current &&
-        el &&
-        el.getBoundingClientRect().bottom <= window.innerHeight + 40
-      )
-        setPop(
-          (o) =>
-            o ?? {
-              product: PRODUCTS[0],
-              card: el,
-              slot: "hero",
-              variant: variants[PRODUCTS[0].id],
-              closing: false,
-            },
-        );
-    }, 1400);
-    return () => clearTimeout(id);
-  }, []);
+      if (!el) return;
+      const r = el.getBoundingClientRect();
+      if (r.bottom <= window.innerHeight + 40) return popHero();
+      io = new IntersectionObserver(
+        ([e]) => {
+          if (e.intersectionRatio >= 0.8) {
+            io?.disconnect();
+            window.setTimeout(popHero, 250);
+          }
+        },
+        { threshold: [0.8] },
+      );
+      io.observe(el);
+    }, 1300);
+    return () => {
+      clearTimeout(id);
+      io?.disconnect();
+    };
+  }, [ready]);
 
   const popNow = useRef<Pop | null>(null);
   popNow.current = pop;
+  // When the hero's current product came out: each one gets a full moment on show before the next.
+  const heroOutAt = useRef(0);
+  useEffect(() => {
+    if (pop && pop.slot === "hero" && !pop.closing) heroOutAt.current = performance.now();
+  }, [pop?.slot, pop?.product, pop?.closing]); // eslint-disable-line react-hooks/exhaustive-deps
   const pickHero = (i: number, auto = false) => {
     if (!auto) touched.current = true;
     if (i === heroNow.current) return;
@@ -156,16 +181,21 @@ export default function Catalogue() {
   };
 
   // Until you take over, the hero shows the next product every few seconds (only while you can see it).
+  // The clock starts when the opening screen lifts, so the first product gets its full turn.
   useEffect(() => {
+    if (!ready) return;
     const id = window.setInterval(() => {
       const el = heroEl();
-      if (touched.current || !el || document.hidden) return;
+      if (touched.current || !el || document.hidden || !isReady()) return;
+      // Only rotate from a product that is out and has had its moment (about 6s standing on the card).
+      const cur = popNow.current;
+      if (!cur || cur.slot !== "hero" || cur.closing || performance.now() - heroOutAt.current < 7500) return;
       const r = el.getBoundingClientRect();
       if (r.bottom > window.innerHeight + 40 || r.top < 0) return;
       pickHero((heroNow.current + 1) % PRODUCTS.length, true);
-    }, 6500);
+    }, 500);
     return () => clearInterval(id);
-  }, []);
+  }, [ready]);
 
   const slotProps = (p: Product, slot: string) => ({
     product: p,
@@ -384,7 +414,7 @@ export default function Catalogue() {
               <span className="how__n">1</span>
               <h3>Pick a card</h3>
               <p>
-                Each product waits on its own card, printed like a page from a
+                Each product waits on its own card, like a page from a
                 catalogue. Try its colours right there.
               </p>
             </li>
@@ -392,8 +422,8 @@ export default function Catalogue() {
               <span className="how__n">2</span>
               <h3>Pop it out</h3>
               <p>
-                The print jumps up and stands on the card as the real thing, in
-                3D. Drag to turn it all the way round.
+                The picture jumps up and stands on the card as the real thing,
+                in 3D. Drag to turn it all the way round.
               </p>
             </li>
             <li style={{ "--c": "#edbbae" } as React.CSSProperties}>
