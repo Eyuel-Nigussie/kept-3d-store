@@ -110,7 +110,6 @@ em { font-style: italic; }
 /* The deeper hover shadow is a second layer that fades in: opacity is cheap, animating box-shadow repaints the card. */
 .pcard::after { content: ""; position: absolute; inset: 0; z-index: -1; border-radius: inherit; box-shadow: 0 44px 60px -36px rgba(42, 29, 21, 0.6); opacity: 0; transition: opacity 0.5s ease; pointer-events: none; }
 @media (hover: hover) {
-  .pcard:not(.is-popped):not(.is-out):hover { translate: 0 -6px; }
   .pcard:not(.is-popped):not(.is-out):hover::after { opacity: 1; }
 }
 .pcard.is-popped { --lean: 24deg; }

@@ -601,7 +601,8 @@ function Piece({
           d.vYaw *= Math.exp(-3.2 * h);
           d.pitch *= Math.exp(-1.1 * h); // slowly comes back upright
         }
-        const idle = S.landed && !d.down && !d.over && Math.abs(d.vYaw) < 0.15;
+        // The slow spin carries on whether or not the cursor is over it: only a drag turns the product.
+        const idle = S.landed && !d.down && Math.abs(d.vYaw) < 0.15;
         S.spin += ((idle ? IDLE_SPIN : 0) - S.spin) * (1 - Math.exp(-1.6 * h));
         d.yaw += S.spin * h;
       }
