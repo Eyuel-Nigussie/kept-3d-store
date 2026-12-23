@@ -116,6 +116,8 @@ em { font-style: italic; }
 .pcard.is-popped { --lean: 24deg; }
 /* The card only leans back once the 3D model has taken over from the photo (CardPop sets data-pop). */
 .pcard.is-popped[data-pop="wait"] { --lean: 0deg; }
+/* The click answers at once: the card lifts a touch while the 3D gets ready, instead of sinking out of its hover lift. */
+.pcard.is-popped[data-pop="wait"] { translate: 0 -8px; transition: transform 0.9s cubic-bezier(0.32, 0.72, 0.24, 1), translate 0.16s ease-out; }
 .pcard.is-popped .pcard__img { touch-action: none; }
 .pcard.is-grab, .pcard.is-grab .pcard__img { cursor: grab; }
 .pcard.is-dragging, .pcard.is-dragging .pcard__img { cursor: grabbing; }
