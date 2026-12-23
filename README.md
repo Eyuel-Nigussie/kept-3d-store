@@ -1,4 +1,4 @@
-# Kept: a 3D product store (working name)
+# Sundry: a 3D product store
 
 A concept store where every product pops out of its card in photoreal 3D. Portfolio piece by Eyuel Nigussie.
 
@@ -23,7 +23,7 @@ Deploy (free): `npx vercel --prod` from this folder. `vercel.json` sends every p
 | `src/pages/Catalogue.tsx` | Home page: hero card, the collection, why 3D. |
 | `src/pages/Product.tsx` | Product page: scroll story (turn, hotspots, colours) and "View in your room" (AR on phones, via model-viewer). |
 | `src/pages/Thumb.tsx` | `/thumb/<id>?v=<variant>` renders a product exactly as its card shows it, on a transparent background. Used to make `public/thumbs/`. |
-| `public/models/` | Optimised models (textures resized and converted to WebP). The watch and sunglasses have their third-party logos replaced with "Kept". |
+| `public/models/` | Optimised models (textures resized and converted to WebP). The watch and sunglasses have their third-party logos replaced with "Sundry". |
 | `public/thumbs/` | Card pictures, one per product and colourway. Remake them after changing a product's pose, fit or colours. |
 
 Add `?debug` to a product page URL to see every hotspot at once (for placing new ones).

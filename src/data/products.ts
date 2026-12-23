@@ -29,7 +29,7 @@ export type Product = {
   specs: [string, string][];
 };
 
-export const BRAND = "Kept";
+export const BRAND = "Sundry";
 
 export const PRODUCTS: Product[] = [
   {

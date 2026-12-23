@@ -352,7 +352,12 @@ export default function Catalogue() {
             <a
               className="pitch"
               style={{ "--i": shown.length } as React.CSSProperties}
-              href="mailto:eyuelnigussie@gmail.com?subject=A%203D%20store%20like%20Kept"
+              href="#contact"
+              onClick={(e) => {
+                // Stays on the page: down to the email in the footer.
+                e.preventDefault();
+                document.getElementById("contact")?.scrollIntoView({ behavior: "smooth" });
+              }}
             >
               <span className="eyebrow eyebrow--light">Your product here</span>
               <span className="pitch__big">

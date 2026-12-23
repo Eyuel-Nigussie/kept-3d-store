@@ -22,9 +22,6 @@ export default function Nav() {
       <nav className="nav__links" aria-label="Main">
         <Link to="/#shop">Shop</Link>
         <Link to="/#how">How it works</Link>
-        <a href="mailto:eyuelnigussie@gmail.com?subject=A%203D%20store%20like%20Kept">
-          Contact
-        </a>
       </nav>
       <span className="nav__bag" aria-live="polite">
         Bag{" "}
